@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IoT Study Pack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0}
+/* Layout: one reading column, lecture sections with figures to memorise, then a long Q&A list with collapsible answers */
+:root{
+  --bg:#f3f6f8; --surface:#ffffff; --fg:#16212b; --mute:#566676; --line:#d3dce4;
+  --accent:#0a7a74; --accent-soft:#dcf1ee; --amber:#9a5b00; --amber-soft:#fdeccd; --slate-soft:#e6ecf1;
+  --good:#1b7f3b; --bad:#b3261e;
+  --font:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e151c; --surface:#16202a; --fg:#e5ecf2; --mute:#93a3b2; --line:#2a3947;
+  --accent:#4fd1c5; --accent-soft:#123231; --amber:#f0b45a; --amber-soft:#3a2a0e; --slate-soft:#1f2c38;
+  --good:#5ed184; --bad:#ff8a80; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e151c; --surface:#16202a; --fg:#e5ecf2; --mute:#93a3b2; --line:#2a3947;
+  --accent:#4fd1c5; --accent-soft:#123231; --amber:#f0b45a; --amber-soft:#3a2a0e; --slate-soft:#1f2c38;
+  --good:#5ed184; --bad:#ff8a80; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.75;
+  padding-block:0 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+*{box-sizing:border-box}
+.wrap{max-width:860px;margin:0 auto}
+header{padding:36px 0 12px}
+h1{font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.2;margin:0 0 8px;font-weight:700;text-wrap:balance}
+.meta{font-family:var(--mono);font-size:.78rem;color:var(--mute);direction:ltr;text-align:right;letter-spacing:.04em}
+.hint{margin:18px 0 0;padding:14px 16px;border-radius:10px;background:var(--amber-soft);color:var(--fg);font-size:.95rem}
+.hint b{color:var(--amber)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{font-family:var(--mono);font-size:.82rem;text-decoration:none;color:var(--fg);padding:5px 12px;border:1px solid var(--line);border-radius:99px;background:var(--surface)}
+nav a:hover,nav a:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+section{padding-top:40px}
+h2{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;font-size:1.55rem;margin:0 0 6px;line-height:1.3}
+.lec{font-family:var(--mono);font-size:.8rem;font-weight:500;background:var(--accent);color:var(--bg);padding:2px 10px;border-radius:6px;letter-spacing:.04em}
+h3{font-size:1.1rem;margin:28px 0 6px;color:var(--accent)}
+p{margin:6px 0}
+ul{margin:6px 0;padding-inline-start:1.3em}
+li{margin:3px 0}
+li::marker{color:var(--accent)}
+code,.en{font-family:var(--mono);font-size:.88em;background:var(--slate-soft);padding:1px 6px;border-radius:4px;direction:ltr;unicode-bidi:isolate}
+.tw{overflow-x:auto;margin:10px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:.92rem}
+th,td{padding:8px 12px;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--slate-soft);font-weight:500;font-size:.82rem;color:var(--mute)}
+tr:last-child td{border-bottom:0}
+.fig{margin:14px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow-x:auto}
+.fig svg{display:block;min-width:600px;width:100%;height:auto;direction:ltr}
+.fig figcaption{padding:8px 14px;font-size:.82rem;color:var(--mute);border-top:1px solid var(--line)}
+.fig figcaption b{color:var(--accent)}
+.t{fill:var(--fg);font:12.5px var(--font)} .t.s{font-size:11px;fill:var(--mute)} .t.h{font-weight:700;font-size:13px}
+.box{fill:var(--surface);stroke:var(--line);stroke-width:1.4}
+.box.a{fill:var(--accent-soft);stroke:var(--accent)}
+.box.w{fill:var(--amber-soft);stroke:var(--amber)}
+.ln{stroke:var(--mute);stroke-width:1.6;fill:none}
+.mk{fill:var(--mute)}
+.key{background:var(--accent-soft);border-radius:10px;padding:12px 16px;margin:12px 0;font-size:.95rem}
+.key b{color:var(--accent)}
+/* questions */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 14px}
+button{font:inherit;font-size:.9rem;padding:7px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.legend{font-size:.85rem;color:var(--mute)}
+ol.qs{list-style:none;margin:0;padding:0;counter-reset:q;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.qs>li{margin:0;counter-increment:q;border-bottom:1px solid var(--line)}
+.qs>li:last-child{border-bottom:0}
+details>summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:flex-start;padding:14px 16px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"+";margin-inline-start:auto;font-family:var(--mono);color:var(--accent);font-size:1.2rem;line-height:1.4}
+details[open]>summary::after{content:"–"}
+.qs summary::before{content:counter(q);font-family:var(--mono);font-size:.8rem;min-width:1.9em;text-align:center;padding-top:3px;color:var(--mute)}
+.tag{flex:none;font-size:.72rem;font-weight:500;padding:1px 9px;border-radius:99px;margin-top:3px;white-space:nowrap}
+.tag.draw{background:var(--accent-soft);color:var(--accent)}
+.tag.calc{background:var(--amber-soft);color:var(--amber)}
+.tag.th{background:var(--slate-soft);color:var(--mute)}
+.qt{min-width:0}
+.ans{padding:2px 16px 18px 16px;font-size:.95rem;background:var(--bg)}
+.ans>*:first-child{margin-top:12px}
+.ans a{color:var(--accent)}
+.tf li{display:block}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+footer{margin-top:40px;font-size:.82rem;color:var(--mute)}
+@media (prefers-reduced-motion:no-preference){details>.ans{animation:in .18s ease-out}@keyframes in{from{opacity:.4}to{opacity:1}}}
+</style>
+
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk"/></marker>
+</defs></svg>
+
+<div class="wrap" dir="rtl" lang="ar">
+<header>
+  <h1>IoT — ملخص وأسئلة</h1>
+  <div class="meta">Lec 2 · Lec 3 · Lec 4 · Lec 5 — Dr. Hany H. Ahmad</div>
+  <div class="hint"><b>الدكتور بيحب:</b> «ارسم …» و«قارن …» و«احسب …» و«إيه اللي يحصل لو …». عشان كده الملخص فيه الرسومات اللي لازم تحفظها (متعلّم عليها <span class="en">ارسمها</span>)، والأسئلة آخر الصفحة مقسّمة رسم / حساب / نظري، وكل إجابة مخفية لحد ما تدوس عليها.</div>
+</header>
+
+<nav>
+  <a href="#l2">Lec 2</a><a href="#l3">Lec 3</a><a href="#l4">Lec 4</a><a href="#l5">Lec 5</a><a href="#qs">الأسئلة</a><a href="#tf">صح / غلط</a>
+</nav>
+
+<!-- ================= LEC 2 ================= -->
+<section id="l2">
+<h2><span class="lec">Lec 2</span> Telemedicine Case Study + Use Cases</h2>
+
+<h3>الـ Case Study في سطرين</h3>
+<p>شركة رعاية منزلية لكبار السن (فوق 70 سنة)، 500+ مريض في نطاق 100 ميل، بيتزاروا 7 أيام في الأسبوع. المريض مش هيعرف يدير أي IT، وممكن البيت مفيهوش إنترنت أصلاً.</p>
+
+<h3>المتطلبات المهمة</h3>
+<ul>
+<li><b>Wearable</b> لكل مريض: heart rate, blood oxygen, movement, temperature, steps.</li>
+<li><b>أجهزة في البيت</b>: blood pressure, glucose, weight, oral temperature.</li>
+<li>بيانات الـ vitals تروح لـ <b>central operations dashboard</b>، وتذكير بميعاد الدوا أو القياس.</li>
+<li>تتبع حالة المريض وقت <b>power failure</b> (الحل: UPS).</li>
+<li><b>زر طوارئ</b> (مثلاً وقوع): الجهاز يفلّش + two-way audio مع الـ operator + طريقة بديلة لضعاف السمع.</li>
+<li><b>Scale</b>: 500 مريض ويكبر 10% كل سنة. <b>KPI</b>: ROI 33% في 3 سنين بتقليل التمريض من 3 ساعات إلى ساعتين يومياً.</li>
+</ul>
+
+<h3>الـ Architecture: 3 طبقات</h3>
+<figure class="fig"><svg id="d1" viewBox="0 0 715 215" role="img" aria-label="Three layer telemedicine architecture"></svg>
+<figcaption><b>ارسمها.</b> Far edge ← Bluetooth 5.0 (PAN) → Near edge ← Cellular (WAN) → Cloud.</figcaption></figure>
+<ul>
+<li><b>Far edge</b>: الـ wearable + الأجهزة الطبية. بتتصل بشكل مؤمّن بالـ edge.</li>
+<li><b>Near edge (PAN–WAN)</b>: hub جوه بيت المريض، مش المريض هو اللي بيتعامل معاه. عبارة عن industrial single-board computer (<span class="en">Inforce 6560</span>: Snapdragon 660، 3GB RAM، 32GB eMMC، Bluetooth 5.0، Wi-Fi) بيشغّل Linux (Debian-variant). وظايفه: <b>ترجمة</b> بين Bluetooth والـ cloud، <b>caching</b>، <b>encryption</b>، تخزين البيانات وقت الفشل، الـ <b>rules engine</b>. وفيه UPS بيبلّغه بالـ power event عن طريق USB/UART، وهو يبلّغ الـ cloud. وفيه Bluetooth 5.1 angle-of-arrival antenna لتحديد الموقع.</li>
+<li><b>Cloud</b> (Microsoft Azure IoT): ingestion، long-term storage، stream analytics، dashboards، device provisioning وتحديث الـ firmware، rules engine لتحديد إمتى حالة تعدّي الحد.</li>
+<li>الـ wearable فيه two cores: واحد للـ application وواحد (<span class="en">M0</span>) لراديو Bluetooth.</li>
+<li>الـ <b>Rules engine</b> هو supervisor مستقل: بيلقط الـ health data دورياً، بيدير الأمان والـ authentication، التحديثات، والأخطاء.</li>
+</ul>
+
+<div class="tw"><table>
+<tr><th>Edge services</th><th>Cloud services</th></tr>
+<tr><td>Low-latency / real-time reaction<br>PAN communication مع الـ sensors<br>يحتاج connectivity أقل شيء<br>تكلفة مرة واحدة (hardware + development)</td>
+<td>Ingestion وإدارة بيانات عدد كبير من المرضى<br>تخزين شبه غير محدود<br>نشر وتحديثات متحكّم فيها للـ edge<br>تكلفة متكررة (service agreement)</td></tr>
+</table></div>
+
+<h3>Use Cases (اختار مثال لكل قطاع)</h3>
+<div class="tw"><table>
+<tr><th>القطاع</th><th>أمثلة</th></tr>
+<tr><td>Industrial</td><td>Preventive maintenance، توفير طاقة، safety (حرارة/ضغط/تسريب غاز)، factory expert systems</td></tr>
+<tr><td>Consumer</td><td>Smart home (locks, lights, thermostat, irrigation)، wearables، pet tracking</td></tr>
+<tr><td>Retail / Finance / Marketing</td><td>Beaconing، asset tracking، cold-storage monitoring، digital signage، insurance risk للسواقين</td></tr>
+<tr><td>Healthcare</td><td>In-home patient care، dementia tracking، hospital equipment tracking، patient fall indicators، pharmaceutical tracking</td></tr>
+<tr><td>Transportation</td><td>Fleet tracking، routing للبلديات، cold-chain للأكل، railcar tracking، preventive maintenance للمركبات</td></tr>
+<tr><td>Agriculture / Environment</td><td>Smart irrigation وfertilization، livestock tracking، drone surveys، robotic farming، رصد البراكين والصدوع</td></tr>
+<tr><td>Energy</td><td>Oil rig sensors، remote solar monitoring، smart meters، time-of-use tariffs، wind turbine blade adjustment</td></tr>
+<tr><td>Smart city</td><td>Pollution monitoring، smart traffic lights، smart parking، waste on demand، smart lighting، infrastructure wear monitors</td></tr>
+</table></div>
+</section>
+
+<!-- ================= LEC 3 ================= -->
+<section id="l3">
+<h2><span class="lec">Lec 3</span> The Internet in IoT</h2>
+
+<h3>OSI Model و TCP/IP</h3>
+<figure class="fig" id="fig-osi"><svg id="d2" viewBox="0 0 720 300" role="img" aria-label="OSI layers with PDU and TCP/IP mapping"></svg>
+<figcaption><b>ارسمها.</b> 7 طبقات + PDU + أمثلة، ومقابلها في TCP/IP (4 طبقات).</figcaption></figure>
+<ul>
+<li><b>Presentation</b>: format conversion، character encoding، compression، encryption. <b>Session</b>: يفتح ويدير ويقفل الـ session ويحط synchronization points.</li>
+<li><b>Transport</b>: end-to-end، تقسيم لـ segments، reliability، windowing. <b>TCP</b> = guaranteed delivery (FTP, web). <b>UDP</b> = best effort (IP telephony, video).</li>
+<li><b>Network</b>: logical addressing (IP)، routing، الـ <b>Router</b> شغّال هنا. IGP جوه الـ autonomous system، EGP بين الـ systems.</li>
+<li><b>Data Link</b>: frames، <b>MAC address</b> للتوصيل المحلي، error detection بـ <b>CRC</b>. الـ Switch/Bridge هنا. أمثلة: Ethernet, PPP.</li>
+<li><b>Physical</b>: bits كـ إشارة (كهربا/ضوء/راديو). كابلات، fiber، repeaters، radio transceivers.</li>
+</ul>
+
+<h3>Encapsulation / Decapsulation</h3>
+<figure class="fig" id="fig-encap"><svg id="d3" viewBox="0 0 640 230" role="img" aria-label="Encapsulation"></svg>
+<figcaption><b>ارسمها.</b> كل layer بتضيف header (وأحياناً trailer). المستقبل بيشيلهم واحد واحد وهو طالع: decapsulation.</figcaption></figure>
+
+<h3>Router: مكوناته</h3>
+<div class="tw"><table>
+<tr><th>المكوّن</th><th>Volatile؟</th><th>بيخزّن إيه</th></tr>
+<tr><td>CPU</td><td>—</td><td>ينفّذ الـ OS، routing protocols، management</td></tr>
+<tr><td>RAM</td><td>أيوه</td><td>OS image وقت التشغيل، <b>running config</b>، routing table، ARP cache، packet buffers</td></tr>
+<tr><td>ROM</td><td>لا</td><td>startup code، ROMMON (maintenance, password recovery)</td></tr>
+<tr><td>Flash</td><td>لا</td><td>Cisco IOS بشكل دائم</td></tr>
+<tr><td>NVRAM</td><td>لا</td><td><b>startup config</b>، configuration register</td></tr>
+</table></div>
+<p>أي تعديل بيتعمل على الـ running config في RAM، ولازم يتحفظ في NVRAM وإلا يضيع مع restart. الـ interfaces: Console (out-of-band مباشر)، AUX (remote بمودم)، USB، Serial (legacy WAN)، Ethernet (10 / 100 Mbps / 1 / 10 / 40 / 100 Gbps).</p>
+<p><b>Network Access layer</b> في TCP/IP = Data Link + Physical. الـ <span class="en">CSMA/CD</span> بيتستخدم في Ethernet الـ shared half-duplex بس، مش في الـ switched full-duplex الحديث.</p>
+
+<h3>مقاييس أداء الـ IoT Network</h3>
+<figure class="fig" id="fig-delay"><svg id="d4" viewBox="0 0 700 150" role="img" aria-label="Four sources of packet delay"></svg>
+<figcaption><b>ارسمها.</b> الأربع أنواع delay على كل hop.</figcaption></figure>
+<ul>
+<li><b>End-to-end delay</b> = مجموع (<span class="en">d_proc + d_queue + d_trans + d_prop</span>). متوسطه وأقصاه والتغيّر فيه = <b>jitter</b>.</li>
+<li><span class="en">d_trans = L / R</span> (L بالـ bits، R بالـ bps). <span class="en">d_prop = d / s</span> (s ≈ 2×10<sup>8</sup> m/s). الاتنين مختلفين تماماً.</li>
+<li><b>ping</b> بيقيس RTT، و<b>traceroute</b> بيوريك المسار وRTT لكل hop. RTT مش نفسه الـ one-way delay، ومبيحددش سبب التأخير. Cisco IP SLA بيراقب delay/jitter/loss.</li>
+<li><b>Packet loss</b>: congestion، محدودية موارد الـ router، أعطال hardware/software. تأثيره حسب التطبيق: file transfer بيعوّض بإعادة الإرسال، لكن VoIP وvideo conferencing بيتأثروا.</li>
+<li><b>Throughput</b> = أقل link في المسار (الـ bottleneck).</li>
+</ul>
+<figure class="fig" id="fig-thr"><svg id="d5" viewBox="0 0 700 275" role="img" aria-label="Throughput bottleneck examples"></svg>
+<figcaption><b>ارسمها.</b> فوق: single path. تحت: two paths، والـ shared links هي الـ bottleneck.</figcaption></figure>
+
+<h3>Addressing</h3>
+<ul>
+<li><b>IPv4</b>: 32 bit، أربع octets (مثال <span class="en">192.168.10.8</span>)، حوالي 4.3 مليار address. الـ prefix <span class="en">/24</span> = أول 24 bit للـ network وباقي 8 bit للـ host. مثال: <span class="en">192.168.10.8/24</span> ← network <span class="en">192.168.10.0</span>، mask <span class="en">255.255.255.0</span>، host <span class="en">0.0.0.8</span>.</li>
+<li>الـ classes قديمة (بقت obsolete): A 1–126 / B 128–191 / C 192–223 / D 224–239 multicast / E 240–255 reserved. دلوقتي <b>CIDR</b> (/20, /24, /27) و<b>subnetting</b>.</li>
+<li><b>IPv6</b>: 128 bit، حوالي 3.4×10<sup>38</sup>. محتاجينه عشان IoT. مش متوافق مباشرة مع IPv4 ← <b>dual-stack</b> أو <b>tunnelling</b> (IPv6 packet جوه IPv4 packet عشان يعدّي شبكة IPv4 بس).</li>
+<li>أنواع IPv6: <b>Unicast</b> (interface واحد)، <b>Multicast</b> (مجموعة)، <b>Anycast</b> (لأقرب واحد).</li>
+<li>الكتابة: 8 blocks × 16 bit hex. تشيل leading zeros، وتستبدل <b>تسلسل واحد فقط</b> من الأصفار بـ <span class="en">::</span>. مثال: <span class="en">2001:0DB8:0000:0000:0000:0000:0000:0001 → 2001:DB8::1</span>.</li>
+</ul>
+
+<h3>Routing</h3>
+<ul>
+<li><b>Hop-by-hop</b>: كل router بياخد قراره من الـ routing table (next hop)، ومش لازم يعرف المسار كله.</li>
+<li><b>Static</b>: manual، لشبكات بسيطة وثابتة. <b>Dynamic</b>: routing protocols.</li>
+<li><b>Autonomous System (AS)</b>: جوّاه IGP (OSPF, EIGRP). بين الـ ASs: <b>BGP</b>.</li>
+</ul>
+<div class="tw"><table>
+<tr><th></th><th>Distance-Vector</th><th>Link-State</th></tr>
+<tr><td>الفكرة</td><td>بيتبادل المعلومات مع الجيران بس</td><td>بيوزّع link-state لكل الـ domain، وكل router يبني map ويحسب لوحده</td></tr>
+<tr><td>أمثلة</td><td>RIP (hop count). EIGRP = advanced DV</td><td>OSPF</td></tr>
+<tr><td>العيب</td><td>Convergence time بطيء</td><td>ذاكرة ومعالجة أكتر + control traffic</td></tr>
+</table></div>
+</section>
+
+<!-- ================= LEC 4 ================= -->
+<section id="l4">
+<h2><span class="lec">Lec 4</span> Sensors, RFID, Actuators</h2>
+<div class="key"><b>الـ Thing</b> في IoT لازم يعمل 3 حاجات: <b>Sensing + Actuating + Unique identification</b>.</div>
+
+<h3>Sensors</h3>
+<p>الـ sensor بيحس بتغيير في البيئة وبيطلّع output. العنصر الحساس بيطلّع analog، فنحتاج <b>ADC</b>. الـ <b>smart sensor</b> = sensor + microcontroller + connectivity، وبيفلتر الداتا ويبلّغ الـ gateway في حالات معينة بس.</p>
+<figure class="fig" id="fig-sensor"><svg id="d6" viewBox="0 0 700 120" role="img" aria-label="Smart sensor components"></svg>
+<figcaption><b>ارسمها.</b> مكونات الـ smart sensor.</figcaption></figure>
+
+<div class="tw"><table>
+<tr><th>النوع</th><th>الأهم</th></tr>
+<tr><td>Temperature</td><td><b>Thermocouple</b>: معدنين مختلفين، بيطلّع voltage (thermoelectric effect).<br><b>RTD</b>: المقاومة تتغير بالحرارة، دقيق ومستقر.<br><b>Thermistor</b>: semiconductor، منحنى <b>nonlinear</b> جداً.<br><b>Semiconductor sensor</b>: دقة وlinearity عالية من −55 إلى +150 °C، ومعاه signal processing في نفس الـ package.</td></tr>
+<tr><td>Pressure</td><td>بيقيس ضغط غاز أو سائل (pumps, compressors, hydraulics)، وبيستنتج منه level وflow وaltitude. هو transducer.</td></tr>
+<tr><td>Flow</td><td>معدل سريان سائل أو غاز في ماسورة.</td></tr>
+<tr><td>Level</td><td><b>Ultrasonic</b>: non-contact (water treatment). <b>Capacitance</b>: probe بيبعت RF wave والسعة بتتغير مع المستوى.</td></tr>
+<tr><td>Imaging</td><td>كاميرات، medical imaging، night vision. بيحوّل electromagnetic radiation لإشارات كهربا.</td></tr>
+<tr><td>Noise</td><td>بيقيس sound pressure ويبعت لنظام مركزي (التلوث الضوضائي).</td></tr>
+<tr><td>Air pollution</td><td>Optical laser scattering (particles)، Electrochemical cells (gases)، MOS arrays (مقاومة سطح oxide مسخّن).</td></tr>
+<tr><td>Proximity</td><td><b>Inductive</b>: معادن قريب. <b>Capacitive</b>: معادن وغير معادن (سوائل، بلاستيك، زجاج) قريب. <b>Photoelectric</b>: مدى طويل بالضوء. <b>Ultrasonic</b>: مدى طويل، كويس مع الأسطح الشفافة واللامعة والغامقة.</td></tr>
+<tr><td>Infrared</td><td>تتبع حركة جسم بالإشعاع الحراري.</td></tr>
+<tr><td>Humidity</td><td><b>Capacitive</b> (polymer بيمتص بخار الماء) أو <b>Resistive</b> (الموصلية بتتغير).</td></tr>
+<tr><td>Speed</td><td>Wheel-speed (magnetic/inductive)، speedometer، Doppler radar، laser surface velocimeter.</td></tr>
+</table></div>
+
+<h3>خصائص الـ sensor</h3>
+<ul>
+<li>Data filtering، minimum power، compact، high sensitivity، linearity، dynamic range، accuracy، hysteresis، limited noise، high resolution، reliability، ease of use.</li>
+<li><b>Bandwidth</b>: أوسع = response أسرع، لكن بيزوّد الحساسية لـ high-frequency noise ويحتاج filtering.</li>
+<li><b>Remote sensing</b> بـ 3 مستويات: Presence/Proximity (موجود ولا لأ، alarms) ← Speed measurement (سرعة بس، radar gun) ← Detection and Ranging (موضع ومسافة بالظبط، LiDAR/radar).</li>
+</ul>
+
+<h3>RFID</h3>
+<figure class="fig" id="fig-rfid"><svg id="d7" viewBox="0 0 700 170" role="img" aria-label="RFID system"></svg>
+<figcaption><b>ارسمها.</b> Reader وTag والـ RF coupling.</figcaption></figure>
+<ul>
+<li>System = <b>Reader</b> (two-way RF transceiver + antenna) + <b>Tag</b> (chip + antenna بتخزن unique ID).</li>
+<li><b>Passive tag</b>: من غير بطارية، بتشتغل بالـ RF field من الـ reader وبترد بـ <b>backscatter</b>. <b>Active / battery-assisted</b>: بطارية، مدى أطول (لحد 100 م).</li>
+<li>المشاكل: interference من السوائل والمعادن (attenuation / detuning)، وcollisions لما تاجات كتير ← <b>anti-collision</b> زي <span class="en">slotted ALOHA</span>.</li>
+<li>تطبيقات: access control، toll collection (E-ZPass)، electronic passports، healthcare asset tracking، logistics (Walmart)، race timing، livestock، airport baggage، libraries، RTLS.</li>
+</ul>
+
+<h3>Video Tracking</h3>
+<ul>
+<li>تحليل video frame by frame لقياس الحركة والسلوك. ميزته: <b>مفيش حاجة تتركّب على الجسم</b> (no tags).</li>
+<li>التحديات: computational overhead + محتاج machine learning / computer vision.</li>
+<li>تطبيقات: retail (حركة العين وتحسين الـ layout)، banking (التعرف على VIP)، surveillance، traffic، AR، medical imaging.</li>
+</ul>
+
+<h3>Actuators</h3>
+<p>الـ actuator بيحوّل power + control signal إلى حركة أو قوة. وده اللي بيقفل الـ <b>control loop</b> (مثال: solenoid يقفل الخط لما الضغط ينزل تحت الحد الآمن).</p>
+<ul>
+<li><b>Electrical</b>: محرك كهربي (valves, gates). <b>Mechanical linear</b>: rotary ← linear (leadscrew, ball screw, chain). <b>Hydraulic</b>: سائل تحت ضغط، Pascal's law، قوة كبيرة. <b>Pneumatic</b>: هواء مضغوط، سريع.</li>
+<li>تصنيف التشغيل: <b>Manual</b> أو <b>Automatic / Power</b>.</li>
+</ul>
+<figure class="fig" id="fig-control"><svg id="d8" viewBox="0 0 700 320" role="img" aria-label="Local, cloud and hybrid control"></svg>
+<figcaption><b>ارسمها.</b> Local = قرار سريع ويشتغل من غير إنترنت. Cloud = قرار مركزي بـ بيانات أكتر. Hybrid = الاتنين.</figcaption></figure>
+<ul>
+<li><b>Local</b>: thermostat بيتحكم لوحده، يكمّل شغل من غير internet.</li>
+<li><b>Cloud</b>: السينسورات تبعت للـ cloud، والـ cloud يقرر ويرجّع أوامر.</li>
+<li><b>Hybrid</b>: الـ edge للقرارات الفورية والأمان، والـ cloud للتحليل والتنسيق (طقس، تعريفة الكهربا، وجود السكان) ويبعت policies للـ edge.</li>
+</ul>
+
+<h3>تحديد هوية الـ Things</h3>
+<ul>
+<li>المثالي: <b>IP address</b> لكل sensor وactuator. المشاكل: IPv4 نادر ومكلف، وIPv6 لسه مش منتشر في الأجهزة القديمة.</li>
+<li>العملي: كتير من الأجهزة non-IP، فبتتعرّف وبتتوجّه عن طريق <b>IP-enabled IoT gateway</b> (proxy identification).</li>
+</ul>
+</section>
+
+<!-- ================= LEC 5 ================= -->
+<section id="l5">
+<h2><span class="lec">Lec 5</span> IoT Requirements for Networking Protocols</h2>
+<div class="key">الـ IP stack التقليدي أساس كويس، بس محتاج تعديلات عشان 5 متطلبات: <b>Constrained devices · Scalability · Determinism · Security & Privacy · Interoperability</b>.</div>
+
+<h3>1) Constrained Devices</h3>
+<ul>
+<li>محدودة في: code size (ROM/Flash)، RAM، processing، power، وإمكانية الإدارة (ضبط keys، تحديثات).</li>
+<li><b>RFC 7228</b> بيقسمهم 3 classes:</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Class</th><th>الوصف</th></tr>
+<tr><td>0</td><td>الأضعف. مبيقدرش يتصل بـ IP مباشرة، بيستخدم proxy أو gateway (مثال: <b>sensor mote</b> في WSN).</td></tr>
+<tr><td>1</td><td>يتصل بـ IP مباشرة، لكن مش قادر على BGP, OSPF, HTTP, TLS ولا XML الثقيل. يحتاج protocols خفيفة.</td></tr>
+<tr><td>2</td><td>أقوى، يقدر يشغّل IP stack العادي، لكن الـ lightweight protocols لسه مفيدة لتوفير الموارد.</td></tr>
+</table></div>
+<ul>
+<li>مصادر الطاقة: energy harvesting، بطارية قابلة للاستبدال، بطارية غير قابلة للاستبدال، mains.</li>
+<li>الـ <b>wireless communication</b> ممكن يستهلك <b>أكتر من 1000 مرة</b> طاقة المعالجة المحلية. الحل: <b>sleep mode</b> وتصحى تبعت <b>periodically</b> أو <b>event-triggered</b>، مع lightweight protocols في كل الـ layers.</li>
+</ul>
+
+<h3>2) Massive Scalability</h3>
+<ul>
+<li>أكتر من 26 مليار جهاز بحلول 2020، وCisco قدّرت إمكانية 1.5 تريليون object.</li>
+<li><b>Addressing</b>: كل جهاز محتاج IP unique ← <b>IPv6</b> ضروري.</li>
+<li><b>Credentials</b>: مفاتيح وشهادات لمليارات الأجهزة؛ manual config مستحيل (مفيش UI)، وpre-shared keys بتصعب. المطلوب <b>automated, lightweight, scalable</b> credential management.</li>
+<li><b>Control plane</b> (topology discovery، link status، session signaling، QoS، fault recovery): مع زيادة الـ nodes ← state أكتر وcontrol messages أكتر وconvergence أبطأ وضغط على الموارد.</li>
+<li><b>Wireless spectrum</b> محدود. <b>Unlicensed (ISM)</b>: RFID 900 MHz، NFC 13.56 MHz، Zigbee, Z-Wave, BLE, Wi-Fi. <b>Licensed</b>: cellular (غالي ونادر).</li>
+</ul>
+
+<h3>3) Determinism</h3>
+<ul>
+<li>IoT = <b>monitoring</b> + <b>closed-loop actuation</b>. التطبيقات الحرجة محتاجة real-time response واتصال موثوق.</li>
+<li>أمثلة critical: industrial control، factory automation، railway control، wind turbine control، driver assistance. أقل حرجاً: infotainment وrear-seat entertainment.</li>
+</ul>
+
+<h3>4) Security & Privacy</h3>
+<ul>
+<li>توصيل أنظمة معزولة بالإنترنت بيعرّضها لهجمات، والنتيجة ممكن تبقى ضرر مادي أو وفيات. لازم threat analysis وrisk assessment.</li>
+<li>الأجهزة ضعيفة، فالمطلوب <b>lightweight authentication and authorisation</b>.</li>
+<li>الأجهزة ممكن تعيش عقود وتعدّي عمر الـ encryption اللي فيها ← <b>updateable cryptography</b> وstrong device identities. وPrivacy: التحكم في الوصول للداتا وحماية هوية المالك.</li>
+</ul>
+
+<h3>5) Application Interoperability</h3>
+<ul>
+<li>المشكلة: <b>vendor silos</b> وcoupling عالي؛ تغيير جهاز بيحتاج تعديل كود.</li>
+<li><b>Standard APIs</b> بـ 3 abstractions: Device management (activation, authentication, firmware update)، Data management (read, write, subscribe, notify, delete)، Application management (start, stop, debug, upgrade).</li>
+<li><b>Syntactic</b> = اتفاق على format وstructure. <b>Semantic</b> = اتفاق على <b>المعنى</b>. بتتحقق بـ <b>ontologies</b> (common information models) أو <b>semantic mediators</b> (translators).</li>
+</ul>
+</section>
+
+<!-- ================= QUESTIONS ================= -->
+<section id="qs">
+<h2>أسئلة للمراجعة</h2>
+<p class="legend">جاوب لوحدك الأول وبعدين افتح الإجابة. الأسئلة اللي عليها <span class="tag draw">رسم</span> الإجابة فيها الرسمة اللي فوق + اللي لازم يبقى مكتوب عليها.</p>
+<div class="toolbar"><button id="openAll" type="button">افتح كل الإجابات</button><button id="closeAll" type="button" class="ghost">اقفل الكل</button></div>
+
+<ol class="qs">
+<!-- Lec 2 -->
+<li><details><summary><span class="tag draw">رسم</span><span class="qt">ارسم معمارية الـ Telemedicine بطبقاتها التلاتة، ووضّح على كل طبقة أهم المكونات واسم الـ link بين كل طبقتين.</span></summary><div class="ans">
+<p>الرسمة: <a href="#l2">Lec 2 فوق</a>. لازم تظهر فيها:</p>
+<ul><li>Far edge: wearable + medical devices (BP, glucose, weight, oral temp).</li><li>Link: <span class="en">Bluetooth 5.0 (PAN)</span> ← Near edge: SBC gateway (Linux) فيه caching وencryption وrules engine وUPS.</li><li>Link: <span class="en">Cellular (WAN)</span> ← Cloud (Azure IoT): ingestion، storage، stream analytics، dashboard، device management.</li></ul></div></details></li>
+
+<li><details><summary><span class="tag th">نظري</span><span class="qt">وزّع الخدمات بين الـ Edge والـ Cloud. وليه مش كل حاجة على الـ Cloud؟</span></summary><div class="ans">
+<p><b>Edge</b>: رد فعل سريع (طوارئ)، اتصال PAN بالـ sensors، يشتغل بأقل connectivity، تكلفة مرة واحدة. <b>Cloud</b>: ingestion لعدد كبير من المرضى، تخزين شبه غير محدود، نشر تحديثات متحكّم فيه، تكلفة متكررة.</p>
+<p>مش كله Cloud لأن: بيوت المرضى ممكن مفيهاش إنترنت، والطوارئ محتاجة low latency، والـ edge لازم يخزّن البيانات ويكمّل شغل وقت الفشل، وكمان الـ cloud ليه recurring cost.</p></div></details></li>
+
+<li><details><summary><span class="tag th">نظري</span><span class="qt">لو الكهربا قطعت في بيت المريض، إيه اللي بيحصل في السيستم؟</span></summary><div class="ans">
+<p>الـ UPS بيحوّل من الخط للبطارية، وبيبلّغ الـ edge computer بـ power event عن طريق USB أو serial UART. الـ edge يبلّغ الـ cloud management إن فيه power event وإن ممكن يلزم إجراء، ولسه شغّال على البطارية ويخزّن البيانات.</p></div></details></li>
+
+<li><details><summary><span class="tag th">نظري</span><span class="qt">ليه الـ edge device اتبنى من off-the-shelf industrial SBC بدل smartphone؟ وإيه وظايفه؟</span></summary><div class="ans">
+<p>عشان محتاجين cellular service plan أوفر، والـ scale 500 مريض وبيكبر. الـ SBC (<span class="en">Inforce 6560</span>) بيشتغل كـ gateway بين Bluetooth 5.0 PAN وcellular WAN.</p>
+<p>وظايفه: ترجمة Bluetooth ↔ cloud transport protocol، caching server، encryption agent، device provisioning، تحديث firmware بشكل آمن، تخزين البيانات وقت الفشل، تشغيل الـ rules engine.</p></div></details></li>
+
+<li><details><summary><span class="tag th">نظري</span><span class="qt">اذكر use case واحد على الأقل لكل قطاع: Industrial، Healthcare، Agriculture، Energy، Smart city.</span></summary><div class="ans">
+<ul><li>Industrial: preventive maintenance لماكينات المصنع.</li><li>Healthcare: patient fall indicators / in-home care.</li><li>Agriculture: smart irrigation وfertilization لتحسين المحصول.</li><li>Energy: smart meters للكهربا والغاز والمياه على مستوى المدينة.</li><li>Smart city: smart traffic lights أو smart parking.</li></ul></div></details></li>
+
+<!-- Lec 3 -->
+<li><details><summary><span class="tag draw">رسم</span><span class="qt">ارسم الـ OSI Model بطبقاته السبعة، واكتب الـ PDU وبروتوكول أو جهاز مثال لكل طبقة، وبعدين وريّ مقابلها في TCP/IP.</span></summary><div class="ans">
+<p>الرسمة: <a href="#fig-osi">Figure OSI</a>. اللي لازم يبان:</p>
+<ul><li>7 Application (Data) · 6 Presentation (Data) · 5 Session (Data) · 4 Transport (Segment: TCP/UDP) · 3 Network (Packet: IP، router) · 2 Data Link (Frame: Ethernet/PPP، switch، MAC) · 1 Physical (Bits).</li><li>TCP/IP: Application = (7+6+5)، Transport، Internet، Network Access = (2+1).</li></ul></div></details></li>
+
+<li><details><summary><span class="tag draw">رسم</span><span class="qt">ارسم عملية الـ encapsulation لما تطبيق بيبعت data، واشرح الـ decapsulation.</span></summary><div class="ans">
+<p>الرسمة: <a href="#fig-encap">Figure Encapsulation</a>. Data ← <b>TCP header</b> (segment) ← <b>IP header</b> (packet) ← <b>Ethernet header + trailer</b> (frame) ← bits على الـ medium.</p>
+<p>الـ decapsulation: المستقبل بيعمل العكس، كل layer بتشيل الـ header بتاعها وتسلّم الباقي للي فوقها لحد الـ application.</p></div></details></li>
+
+<li><details><summary><span class="tag th">نظري</span><span class="qt">إيه الفرق بين Switch و Router؟ وبين MAC address و IP address؟</span></summary><div class="ans">
+<p><b>Switch</b> (Layer 2) بيبعت <b>frames</b> جوه نفس الـ network بالـ MAC. <b>Router</b> (Layer 3) بيبعت <b>packets</b> بين networks مختلفة بالـ IP والـ routing table.</p>
+<p><b>MAC</b> للتوصيل المحلي على الـ link. <b>IP</b> logical address للتوصيل بين الشبكات.</p></div></details></li>
+
+<li><details><summary><span class="tag th">نظري</span><span class="qt">قارن TCP و UDP مع مثال استخدام لكل واحد. أنهي واحد تختاره لـ IoT sensor بيبعت قراءة كل ثانية؟</span></summary><div class="ans">
+<p><b>TCP</b>: guaranteed delivery، error detection وretransmission، flow control وconnection management (FTP، web). <b>UDP</b>: best effort من غير ضمان (IP telephony، video).</p>
+<p>للـ sensor: غالباً UDP، لأن الخفة بتوفّر طاقة وbandwidth وقراءة فاتت هتتعوّض بالتالية. لو القراءة حرجة (إنذار) ممكن TCP أو reliability على مستوى الـ application. (الجزء ده استنتاج، مش حرفي من المحاضرة.)</p></div></details></li>
+
+<li><details><summary><span class="tag draw">رسم</span><span class="qt">ارسم مصادر الـ packet delay الأربعة واكتب معادلة كل واحد.</span></summary><div class="ans">
+<p>الرسمة: <a href="#fig-delay">Figure Delay</a>.</p>
+<ul><li><span class="en">d_proc</span>: فحص bit errors وتحديد الـ output link (أقل من microseconds غالباً).</li><li><span class="en">d_queue</span>: الانتظار في الـ queue، بيعتمد على الـ congestion.</li><li><span class="en">d_trans = L / R</span>.</li><li><span class="en">d_prop = d / s</span>.</li><li><span class="en">d_nodal = d_proc + d_queue + d_trans + d_prop</span>.</li></ul></div></details></li>
+
+<li><details><summary><span class="tag calc">حساب</span><span class="qt">packet طولها 1500 bytes على link سرعته 10 Mbps وطوله 2000 km، و s = 2×10⁸ m/s. احسب d_trans و d_prop.</span></summary><div class="ans">
+<p><span class="en">L = 1500 × 8 = 12,000 bits</span></p>
+<p><span class="en">d_trans = L/R = 12,000 / 10⁷ = 1.2 ms</span></p>
+<p><span class="en">d_prop = d/s = 2×10⁶ / 2×10⁸ = 10 ms</span></p>
+<p>المجموع (من غير processing وqueuing) = 11.2 ms. لاحظ إن الاتنين مختلفين، وإن d_prop مش بيتأثر بسرعة الـ link.</p></div></details></li>
+
+<li><details><summary><span class="tag draw">رسم</span><span class="qt">ارسم مسار بتلات links سرعتها 10 Mbps ورابع 1 Mbps، وحدد الـ throughput. وبعدها ارسم مسارين بين A و B وشوف الـ throughput قبل وبعد ترقية الـ links المشتركة من 1 إلى 100 Mbps.</span></summary><div class="ans">
+<p>الرسمة: <a href="#fig-thr">Figure Throughput</a>.</p>
+<ul><li>Single path: <span class="en">T = min(10, 10, 10, 1) = 1 Mbps</span>.</li><li>Two paths والـ shared links 1 Mbps: الـ total مش هيعدّي <b>1 Mbps</b>.</li><li>بعد الترقية لـ 100 Mbps: كل path محدود بـ 10 Mbps، فالـ total النظري <b>20 Mbps</b> (لو الترافيك متقسّم بالتساوي).</li></ul></div></details></li>
+
+<li><details><summary><span class="tag calc">حساب</span><span class="qt">حلّل الـ traceroute ده: hop1 = 1, 2, 1 ms · hop2 = 13, 14, 15 · hop3 = 26, 31, 29 · hop4 = 41, 43, 44. إيه اللي تقدر تستنتجه وإيه اللي متقدرش؟</span></summary><div class="ans">
+<p>المتوسطات تقريباً: 1.3 / 14 / 28.7 / 42.7 ms. الـ RTT بيزيد حوالي 13–15 ms مع كل hop، يعني الوجهة بتبعد أكتر في الـ network وفيه propagation وprocessing بيتراكموا. القفزة الأكبر بين hop2 و hop3 بس الفرق بسيط.</p>
+<p>متقدرش تحدد سبب التأخير بالظبط (propagation ولا queuing…)، وكمان RTT مش نفس الـ one-way delay.</p></div></details></li>
+
+<li><details><summary><span class="tag calc">حساب</span><span class="qt">للعنوان 192.168.10.8/24 اكتب الـ network address والـ subnet mask والـ host portion. وبعدين: للعنوان 10.0.0.77/27 اكتب الـ network والـ broadcast وعدد الـ hosts.</span></summary><div class="ans">
+<p><span class="en">192.168.10.8/24</span> ← network <span class="en">192.168.10.0</span>، mask <span class="en">255.255.255.0</span>، host <span class="en">0.0.0.8</span>.</p>
+<p><span class="en">10.0.0.77/27</span> (تمرين إضافي، مش في الشرائح): mask <span class="en">255.255.255.224</span>، الـ block = 32، فالـ network <span class="en">10.0.0.64</span>، الـ broadcast <span class="en">10.0.0.95</span>، الـ hosts من .65 لـ .94 = 2⁵ − 2 = 30 host.</p></div></details></li>
+
+<li><details><summary><span class="tag calc">حساب</span><span class="qt">اكتب الصيغة المختصرة لـ IPv6 دي: (أ) 71DA:00D3:0000:2F3B:02AA:00FF:FE28:9C5B (ب) 2001:0DB8:0000:0000:0000:0000:0000:0001 (ج) FE80:0000:0000:0000:0202:B3FF:FE1E:8329</span></summary><div class="ans">
+<ul><li>(أ) <span class="en">71DA:D3:0:2F3B:2AA:FF:FE28:9C5B</span> (مفيش غير block صفر واحد، فمنستخدمش ::).</li><li>(ب) <span class="en">2001:DB8::1</span></li><li>(ج) <span class="en">FE80::202:B3FF:FE1E:8329</span></li></ul>
+<p>قاعدة: شيل leading zeros، و<span class="en">::</span> مرة واحدة بس.</p></div></details></li>
+
+<li><details><summary><span class="tag th">نظري</span><span class="qt">قارن IPv4 و IPv6، وليه الـ IoT محتاج IPv6؟ وإزاي بيتعايشوا مع بعض؟</span></summary><div class="ans">
+<p>IPv4: 32 bit (~4.3 مليار address)، IPv6: 128 bit (~3.4×10³⁸) مع hierarchical addressing وmulticast أحسن. IoT محتاج IPv6 عشان كل جهاز ياخد address unique. مش متوافقين مباشرة، فبنستخدم <b>dual-stack</b> أو <b>tunnelling</b> (IPv6 packet جوه IPv4 packet عشان يعدّي شبكة IPv4، وفي الآخر الـ outer header بيتشال).</p></div></details></li>
+
+<li><details><summary><span class="tag th">نظري</span><span class="qt">اشرح الفرق بين Static و Dynamic routing، وبين Distance-Vector و Link-State، وإيه الـ Autonomous System، وانهي بروتوكول بيستخدم فين؟</span></summary><div class="ans">
+<p><b>Static</b>: manual ومبيتأقلمش مع التغيير. <b>Dynamic</b>: routers بتتبادل معلومات.</p>
+<p><b>Distance-Vector</b>: معلومات من الجيران، RIP بيستخدم hop count، المشكلة convergence time. <b>Link-State</b>: كل router يبني map كامل ويحسب لوحده (OSPF)، أتقل في الذاكرة والـ control traffic. EIGRP = advanced distance-vector.</p>
+<p><b>AS</b> = شبكات تحت إدارة وسياسة routing واحدة. جواها IGP (OSPF, EIGRP)، وبين الـ ASs: <b>BGP</b>.</p></div></details></li>
+
+<li><details><summary><span class="tag th">نظري</span><span class="qt">الـ Router فيه أنهي أنواع ذاكرة وكل واحدة بتخزن إيه؟ ولو عدّلت config ومعملتش save وبعدين قطعت الكهربا إيه اللي يحصل؟</span></summary><div class="ans">
+<p>RAM (volatile): OS وrunning config وrouting table وARP cache وbuffers. ROM: startup code وROMMON. Flash: الـ IOS. NVRAM: startup config وconfiguration register.</p>
+<p>التعديل كان في الـ running config في RAM، فبيضيع. الـ router هيقوم بالـ startup config القديم من NVRAM.</p></div></details></li>
+
+<!-- Lec 4 -->
+<li><details><summary><span class="tag draw">رسم</span><span class="qt">ارسم مكونات الـ smart sensor، وإيه الفرق بينه وبين sensor بسيط؟</span></summary><div class="ans">
+<p>الرسمة: <a href="#fig-sensor">Figure Smart sensor</a>: Sensor ← ADC ← Microcontroller ← Connectivity ← IoT Gateway.</p>
+<p>الـ sensor البسيط بيجمع ويبعت الداتا. الـ smart بيفلتر الـ duplicate data وبيبلّغ الـ gateway لما شروط معينة تتحقق بس، ومحتاج على الأقل: sensor + microcontroller + connectivity.</p></div></details></li>
+
+<li><details><summary><span class="tag th">نظري</span><span class="qt">قارن بين Thermocouple و RTD و Thermistor و Semiconductor temperature sensor.</span></summary><div class="ans">
+<div class="tw"><table>
+<tr><th>النوع</th><th>المبدأ</th><th>ملاحظة</th></tr>
+<tr><td>Thermocouple</td><td>معدنين مختلفين، voltage (thermoelectric effect)</td><td>بيطلّع voltage</td></tr>
+<tr><td>RTD</td><td>المقاومة تتغير بالحرارة</td><td>دقة وتكرارية وثبات</td></tr>
+<tr><td>Thermistor</td><td>مقاومة، من semiconductor</td><td>nonlinear جداً</td></tr>
+<tr><td>Semiconductor</td><td>chip فيه signal processing</td><td>دقة وlinearity عالية، −55 إلى +150 °C، من غير compensation circuits</td></tr>
+</table></div></div></details></li>
+
+<li><details><summary><span class="tag th">نظري</span><span class="qt">تختار أنهي proximity sensor: (أ) معدن قريب (ب) سائل في وعاء زجاج (ج) كشف على مسافة بعيدة بالضوء (د) سطح شفاف أو لامع أو غامق على مسافة بعيدة؟</span></summary><div class="ans">
+<p>(أ) Inductive. (ب) Capacitive (بيكتشف السوائل والزجاج والبلاستيك). (ج) Photoelectric. (د) Ultrasonic.</p></div></details></li>
+
+<li><details><summary><span class="tag draw">رسم</span><span class="qt">ارسم نظام RFID، وقارن Passive بـ Active tag.</span></summary><div class="ans">
+<p>الرسمة: <a href="#fig-rfid">Figure RFID</a>: Reader يبعت RF field، والـ tag يرد بـ ID (backscatter).</p>
+<ul><li><b>Passive</b>: من غير بطارية، بتتشغّل من الـ field بتاع الـ reader، مدى أقصر.</li><li><b>Active / battery-assisted</b>: بطارية، مدى لحد 100 م.</li></ul></div></details></li>
+
+<li><details><summary><span class="tag th">نظري</span><span class="qt">إيه مشاكل الـ RFID وإزاي بتتحل؟ واذكر 3 تطبيقات.</span></summary><div class="ans">
+<p>Interference/detuning من السوائل والمعادن (conductive barriers). Collisions لما تاجات كتير بترد مع بعض ← anti-collision MAC زي <span class="en">slotted ALOHA</span>.</p>
+<p>تطبيقات: access control، electronic toll، electronic passports، hospital asset tracking، logistics، race timing، livestock.</p></div></details></li>
+
+<li><details><summary><span class="tag draw">رسم</span><span class="qt">ارسم الـ Local و Cloud و Hybrid control لـ smart thermostat، وقول إيه ميزة كل واحد.</span></summary><div class="ans">
+<p>الرسمة: <a href="#fig-control">Figure Control</a>.</p>
+<ul><li><b>Local</b>: low latency واستقلالية، بيشتغل من غير internet، بس بيشوف الـ indoor temperature بس.</li><li><b>Cloud</b>: بيشوف indoor/outdoor temp والتوقعات والتعريفة وoccupancy ويحسّن الاستهلاك، بس معتمد على الاتصال.</li><li><b>Hybrid</b>: الـ edge يتحكم فوراً، والـ cloud يحلل ويبعت policies محدّثة للـ edge.</li></ul></div></details></li>
+
+<li><details><summary><span class="tag draw">رسم</span><span class="qt">صمّم نظام ري ذكي: ارسم الـ architecture (sensors, actuator, edge, cloud)، وحدد إيه اللي يتحكم فيه الـ edge وإيه اللي يعمله الـ cloud.</span></summary><div class="ans">
+<figure class="fig" style="margin-top:0"><svg id="d9" viewBox="0 0 700 230" role="img" aria-label="Smart irrigation hybrid design"></svg></figure>
+<ul><li><b>Edge (local)</b>: لو الرطوبة أقل من الحد ← افتح الـ valve فوراً، ويشتغل حتى لو الإنترنت قطع.</li><li><b>Cloud</b>: توقعات الطقس، analytics، dashboard وتحديث الـ thresholds (policies) للـ edge.</li><li>ده نموذج Hybrid control من المحاضرة. وفيه IP-enabled gateway لأن السينسورات غالباً non-IP.</li></ul></div></details></li>
+
+<li><details><summary><span class="tag th">نظري</span><span class="qt">إيه هي أنواع الـ actuators؟ وإزاي الـ actuator بيقفل الـ control loop؟</span></summary><div class="ans">
+<p>Electrical، Mechanical linear، Hydraulic (Pascal's law، قوة عالية)، Pneumatic (هواء، سريع). وتصنيف: Manual أو Automatic/Power.</p>
+<p>بيترجم قراءات الـ sensors والمنطق إلى تدخل فيزيائي: مثلاً solenoid بيقفل الـ pipeline لما الضغط ينزل عن الحد الآمن.</p></div></details></li>
+
+<li><details><summary><span class="tag th">نظري</span><span class="qt">إزاي بنعرّف الـ things في IoT؟ وليه مش كل sensor ياخد IP؟</span></summary><div class="ans">
+<p>المثالي IP لكل thing. بس IPv4 نادر ومكلف، وIPv6 لسه مش في كل الأجهزة القديمة، وكتير من الأجهزة non-IP. فبنستخدم <b>IP-enabled gateway</b> بيعرّفها ويجمّعها ويوجّهها.</p></div></details></li>
+
+<!-- Lec 5 -->
+<li><details><summary><span class="tag th">نظري</span><span class="qt">إيه هو الـ constrained device؟ وإيه الفرق بين Class 0 و 1 و 2 حسب RFC 7228؟</span></summary><div class="ans">
+<p>جهاز محدود في: code size، RAM، processing، power، وإدارة الـ UI والـ keys. <b>Class 0</b> أضعف حاجة، محتاج gateway/proxy (sensor mote). <b>Class 1</b> يتصل بـ IP مباشرة، لكن مبيقدرش على HTTP/TLS/OSPF/BGP/XML. <b>Class 2</b> أقوى، يشغّل IP stack العادي، ولسه بيستفيد من lightweight protocols.</p></div></details></li>
+
+<li><details><summary><span class="tag th">نظري</span><span class="qt">ليه الاتصال اللاسلكي هو أكبر مستهلك للطاقة؟ وإزاي نقلل الاستهلاك؟</span></summary><div class="ans">
+<p>الـ wireless ممكن يستهلك أكتر من 1000 مرة طاقة المعالجة المحلية. الحل: sleep mode مع الراديو مقفول، وبيصحى بـ <b>periodic transmission</b> أو <b>event-triggered transmission</b>، مع lightweight protocols في كل الطبقات.</p></div></details></li>
+
+<li><details><summary><span class="tag th">نظري</span><span class="qt">اشرح 4 تحديات للـ Massive Scalability: addressing، credentials، control plane، spectrum.</span></summary><div class="ans">
+<ul><li><b>Addressing</b>: محتاجين IPv6.</li><li><b>Credentials</b>: manual config مستحيل ← automated and lightweight management.</li><li><b>Control plane</b>: زيادة الـ nodes بتزوّد state وcontrol messages وبتبطّئ convergence وتضغط الموارد.</li><li><b>Spectrum</b>: محدود. Unlicensed (ISM) vs licensed (cellular، غالي).</li></ul></div></details></li>
+
+<li><details><summary><span class="tag th">نظري</span><span class="qt">يعني إيه Determinism؟ هات مثالين لتطبيقات critical ومثال مش critical.</span></summary><div class="ans">
+<p>شبكة بتدّي real-time response واتصال موثوق ومتوقع لأن الـ closed-loop actuation بيغيّر العالم الفيزيائي. Critical: railway control، industrial process control (أو factory automation / wind turbine). غير critical: infotainment.</p></div></details></li>
+
+<li><details><summary><span class="tag th">نظري</span><span class="qt">فرّق بين Syntactic و Semantic interoperability بمثال. وإزاي بنحقق الـ semantic؟</span></summary><div class="ans">
+<p><b>Syntactic</b>: متفقين على format (مثلاً حقل اسمه <span class="en">temp</span> ورقم). <b>Semantic</b>: متفقين على <b>المعنى</b>: هل الرقم °C ولا °F، وهل بيمثّل حرارة الجسم ولا الغرفة. (المثال ده من عندي لتوضيح الفكرة.)</p>
+<p>بنحققه بـ <b>ontologies</b> (common information models) وبـ <b>semantic mediators</b>.</p></div></details></li>
+
+<li><details><summary><span class="tag th">نظري</span><span class="qt">اذكر المتطلبات الخمسة اللي الـ IoT بيطلبها من الـ networking protocols، وجملة تشرح كل واحد.</span></summary><div class="ans">
+<ol style="padding-inline-start:1.3em"><li>Resource constraints: devices محدودة المعالجة والذاكرة والطاقة.</li><li>Scalability: مليارات الأجهزة.</li><li>Deterministic networking: real-time وmission-critical.</li><li>Security & privacy: lightweight security وحماية الداتا.</li><li>Application interoperability: standard APIs ودلالات موحّدة.</li></ol></div></details></li>
+</ol>
+</section>
+
+<!-- ================= TRUE / FALSE ================= -->
+<section id="tf">
+<h2>صح ولا غلط</h2>
+<p class="legend">اضغط على الجملة تشوف الإجابة.</p>
+<ol class="qs tf" style="margin-top:10px">
+<li><details><summary><span class="qt">الـ UDP بيضمن وصول البيانات.</span></summary><div class="ans"><span class="no">غلط.</span> UDP best effort. اللي بيضمن هو TCP.</div></details></li>
+<li><details><summary><span class="qt">الـ Router بيشتغل على Layer 2.</span></summary><div class="ans"><span class="no">غلط.</span> Layer 3. الـ Switch هو Layer 2.</div></details></li>
+<li><details><summary><span class="qt">الـ PDU بتاع الـ Transport layer اسمه Frame.</span></summary><div class="ans"><span class="no">غلط.</span> Segment. الـ Frame للـ Data Link.</div></details></li>
+<li><details><summary><span class="qt">أقصى throughput على مسار واحد = أبطأ link فيه.</span></summary><div class="ans"><span class="ok">صح.</span> الـ bottleneck link.</div></details></li>
+<li><details><summary><span class="qt">الـ startup configuration بتتخزن في RAM.</span></summary><div class="ans"><span class="no">غلط.</span> في NVRAM. الـ running config هو اللي في RAM.</div></details></li>
+<li><details><summary><span class="qt">الـ RTT هو نفسه الـ one-way end-to-end delay.</span></summary><div class="ans"><span class="no">غلط.</span> مش نفس الحاجة.</div></details></li>
+<li><details><summary><span class="qt">الـ CSMA/CD بيتستخدم في switched full-duplex Ethernet الحديث.</span></summary><div class="ans"><span class="no">غلط.</span> بيتستخدم في shared half-duplex بس، لأن الـ collisions مش بتحصل في الـ switched full-duplex.</div></details></li>
+<li><details><summary><span class="qt">الـ IPv4 والـ IPv6 متوافقين مباشرة.</span></summary><div class="ans"><span class="no">غلط.</span> بروتوكولين منفصلين، ومحتاجين dual-stack أو tunnelling.</div></details></li>
+<li><details><summary><span class="qt">الـ Passive RFID tag محتاج بطارية.</span></summary><div class="ans"><span class="no">غلط.</span> بيتشغّل من RF field الـ reader.</div></details></li>
+<li><details><summary><span class="qt">الـ Local control بيفضل شغال لو الإنترنت قطع.</span></summary><div class="ans"><span class="ok">صح.</span></div></details></li>
+<li><details><summary><span class="qt">الـ Class 0 constrained device بيتصل بـ IP network مباشرة من غير gateway.</span></summary><div class="ans"><span class="no">غلط.</span> بيحتاج proxy أو gateway.</div></details></li>
+<li><details><summary><span class="qt">الاتصال اللاسلكي بياخد طاقة أكتر بكتير من المعالجة المحلية.</span></summary><div class="ans"><span class="ok">صح.</span> أكتر من 1000 مرة.</div></details></li>
+<li><details><summary><span class="qt">Semantic interoperability معناها إن الـ systems تتفق على format الداتا بس.</span></summary><div class="ans"><span class="no">غلط.</span> ده Syntactic. الـ semantic هو الاتفاق على المعنى.</div></details></li>
+</ol>
+<footer>المصدر: محاضرات IoT رقم 2 و3 و4 و5. الأمثلة والتمارين المعلّم عليها «إضافي» أو «من عندي» مش حرفية من الشرائح.</footer>
+</section>
+</div>
+
+<script>
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function T(x,y,s,c='t',a='middle'){const L=esc(s).split('\n');return `<text x="${x}" y="${y}" text-anchor="${a}" class="${c}">`+L.map((l,i)=>`<tspan x="${x}" dy="${i?15:0}">${l}</tspan>`).join('')+'</text>'}
+function B(x,y,w,h,s,c='box'){const n=s.split('\n').length;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" class="${c}"/>`+T(x+w/2,y+h/2-(n-1)*7.5+4.5,s)}
+function A(x1,y1,x2,y2,lab='',both=false,dy=0){const m=`marker-end="url(#ar)"${both?' marker-start="url(#ar)"':''}`;const n=lab?lab.split('\n').length:0;
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="ln" ${m}/>`+(lab?T((x1+x2)/2,(y1+y2)/2-7-(n-1)*15+dy,lab,'t s'):'')}
+function C(x,y,w,h,title,body,c='box'){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" class="${c}"/>`+T(x+w/2,y+22,title,'t h')+T(x+w/2,y+46,body)}
+function D(id,b){const e=document.getElementById(id);if(e)e.innerHTML=b}
+
+/* d1 telemedicine */
+D('d1',
+ C(5,20,175,150,'Far edge','Wearable\n(HR, SpO2, motion,\ntemp, steps)\n+ medical devices\n(BP, glucose, weight)')+
+ C(270,20,175,150,'Near edge (PAN-WAN)','SBC gateway (Linux)\nBT ↔ Cellular\nCache + Encryption\nRules engine + UPS','box a')+
+ C(535,20,175,150,'Cloud','Azure IoT\nIngestion · Storage\nStream analytics\nDashboards · OTA','box')+
+ A(180,95,270,95,'Bluetooth 5.0\n(PAN)',true)+A(445,95,535,95,'Cellular\n(WAN)',true)+
+ T(357,200,'power event: UPS → edge (USB / UART) → cloud','t s'));
+
+/* d2 OSI */
+(function(){
+ const rows=[['7  Application','Data','HTTP, DNS, SMTP, FTP, SSH'],['6  Presentation','Data','encoding, compression, encryption'],['5  Session','Data','establish / manage / end session'],['4  Transport','Segment','TCP, UDP'],['3  Network','Packet','IP, routers'],['2  Data Link','Frame','Ethernet, PPP, MAC, switch'],['1  Physical','Bits','cables, fiber, radio']];
+ let s=T(75,16,'OSI layer','t s')+T(201,16,'PDU','t s')+T(377,16,'examples','t s')+T(615,16,'TCP/IP','t s');
+ rows.forEach((r,i)=>{const y=26+i*38;s+=B(0,y,150,32,r[0],i>=3&&i<=4?'box a':'box')+B(156,y,90,32,r[1])+B(252,y,250,32,r[2])});
+ const g=[[0,2,'Application'],[3,3,'Transport'],[4,4,'Internet'],[5,6,'Network Access']];
+ g.forEach(([a,b,n])=>{const y=26+a*38,h=(b-a)*38+32;s+=B(520,y,190,h,n,'box w')});
+ D('d2',s)})();
+
+/* d3 encapsulation */
+(function(){
+ const y=[8,52,96,140,184];let s='';
+ [['Data','L7–5'],['Segment','L4'],['Packet','L3'],['Frame','L2'],['Bits','L1']].forEach((r,i)=>{s+=T(75,y[i]+14,r[0],'t h')+T(75,y[i]+28,r[1],'t s')});
+ s+=B(330,y[0],180,30,'Data','box a');
+ s+=B(270,y[1],60,30,'TCP hdr')+B(330,y[1],180,30,'Data','box a');
+ s+=B(210,y[2],60,30,'IP hdr')+B(270,y[2],60,30,'TCP hdr')+B(330,y[2],180,30,'Data','box a');
+ s+=B(150,y[3],60,30,'Eth hdr')+B(210,y[3],60,30,'IP hdr')+B(270,y[3],60,30,'TCP hdr')+B(330,y[3],180,30,'Data','box a')+B(510,y[3],60,30,'Trailer');
+ s+=B(150,y[4],420,30,'0 1 1 0 1 0 0 1 1 0 …  (electrical / light / radio signal)','box w');
+ s+=T(610,y[1]+19,'Transport','t s','end')+T(610,y[2]+19,'Network','t s','end')+T(630,y[3]+19,'Data Link','t s','end');
+ D('d3',s)})();
+
+/* d4 delay */
+D('d4',B(10,50,90,50,'Host A')+B(300,35,110,80,'Router\nd_proc: check\nd_queue: wait','box a')+B(610,50,80,50,'Host B')+
+ A(100,75,300,75,'d_trans = L / R\nd_prop = d / s')+A(410,75,610,75,'d_trans = L / R\nd_prop = d / s')+
+ T(350,140,'d_nodal = d_proc + d_queue + d_trans + d_prop','t h'));
+
+/* d5 throughput */
+(function(){
+ let s=T(350,16,'Single path','t h');
+ const xs=[20,160,300,440,580];['A','R1','R2','R3','B'].forEach((n,i)=>{s+=B(xs[i],30,60,34,n,'box a')});
+ ['10 Mbps','10 Mbps','10 Mbps','1 Mbps'].forEach((l,i)=>{s+=A(xs[i]+60,47,xs[i+1],47,l)});
+ s+=T(350,96,'T = min(10, 10, 10, 1) = 1 Mbps','t h');
+ s+=T(350,130,'Two paths','t h');
+ s+=B(10,168,60,34,'A','box a')+B(150,168,60,34,'R1','box a')+B(300,148,60,34,'R2','box a')+B(300,208,60,34,'R3','box a')+B(450,168,60,34,'R4','box a')+B(590,168,60,34,'B','box a');
+ s+=A(70,185,150,185,'1 Mbps')+A(210,185,300,165,'10')+A(210,185,300,225,'10')+A(360,165,450,185,'10')+A(360,225,450,185,'10')+A(510,185,590,185,'1 Mbps');
+ s+=T(350,264,'shared links 1 Mbps → T = 1 Mbps  |  upgraded to 100 Mbps → 10 + 10 = 20 Mbps','t s');
+ D('d5',s)})();
+
+/* d6 smart sensor */
+D('d6',B(10,35,100,50,'Sensor\n(analog)')+B(150,35,80,50,'ADC')+B(290,35,130,50,'Microcontroller\n(filter data)','box a')+B(460,35,100,50,'Connectivity\n(radio)')+B(600,35,90,50,'IoT\nGateway','box w')+
+ A(110,60,150,60)+A(230,60,290,60)+A(420,60,460,60)+A(560,60,600,60));
+
+/* d7 RFID */
+D('d7',B(10,40,150,90,'RFID Reader\ntransceiver\n+ antenna','box a')+B(520,40,170,90,'Tag (transponder)\nchip + antenna\nunique ID')+
+ A(160,70,520,70,'RF field (powers a passive tag)')+A(520,108,160,108,'backscatter: tag ID'));
+
+/* d8 control */
+(function(){
+ let s='';
+ s+=T(60,40,'Local','t h')+B(130,18,110,40,'Sensor')+B(300,18,130,40,'Local controller','box a')+B(520,18,110,40,'Actuator')+A(240,38,300,38)+A(430,38,520,38);
+ s+=T(60,120,'Cloud','t h')+B(130,98,110,40,'Sensor')+B(300,98,130,40,'Cloud app','box w')+B(520,98,110,40,'Actuator')+A(240,118,300,118,'data')+A(430,118,520,118,'commands');
+ s+=T(60,205,'Hybrid','t h')+B(130,183,110,40,'Sensor')+B(300,183,130,40,'Edge controller','box a')+B(520,183,110,40,'Actuator')+A(240,203,300,203)+A(430,203,520,203);
+ s+=B(300,270,130,40,'Cloud','box w')+A(365,223,365,270,'',true)+T(450,251,'forecast, tariffs, occupancy → policies','t s','start');
+ D('d8',s)})();
+
+/* d9 smart irrigation */
+D('d9',B(10,30,130,50,'Soil moisture\n+ temp sensors')+B(200,30,150,50,'Edge controller\nlocal rule','box a')+B(410,30,110,50,'Water valve\n(actuator)')+
+ A(140,55,200,55)+A(350,55,410,55)+
+ B(200,150,150,50,'Cloud\nweather · analytics','box w')+A(275,80,275,150,'',true)+T(285,120,'policies / data','t s','start')+
+ B(430,150,110,50,'Farmer app\ndashboard')+A(350,175,430,175));
+
+/* toggle */
+const all=()=>[...document.querySelectorAll('ol.qs details')];
+document.getElementById('openAll').onclick=()=>all().forEach(d=>d.open=true);
+document.getElementById('closeAll').onclick=()=>all().forEach(d=>d.open=false);
+</script>
+
+</body></html>
